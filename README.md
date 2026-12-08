@@ -6,7 +6,7 @@ Busca de torrents em fontes públicas — aplicativo nativo para Windows. O seeq
 
 ## Recursos
 
-- **15 fontes públicas integradas**: Internet Archive, Debian, The Pirate Bay, Nyaa, YTS, EZTV, SubsPlease, FitGirl, EXT.to, 1337x, FOSS Torrents, Academic Torrents, Blender Video, Ubuntu e Fedora.
+- **16 fontes públicas integradas**: Internet Archive, Debian, The Pirate Bay, Nyaa, YTS, EZTV, SubsPlease, FitGirl, EXT.to, 1337x, RARBG (mirror torrentsbay), FOSS Torrents, Academic Torrents, Blender Video, Ubuntu e Fedora.
 - **Busca inteligente em linguagem natural** — filtros escritos junto com o termo, viram etiquetas removíveis:
   `linux iso últimos 7 dias até 3 GB`
 - **Facetas e filtros avançados**: fonte, categoria, idioma, qualidade, formato, tipo de link, período, ano, tamanho e seeders.
@@ -28,7 +28,7 @@ Seus dados (configuração, histórico, favoritos) ficam em `%APPDATA%\torrentFi
 Requisitos: SDK .NET 10, Python 3.10+, ZIP embeddable oficial do Python (x64) e WebView2 Fixed Version (x64, extraído do CAB).
 
 ```powershell
-# 1. Navegador integrado (fontes EXT.to / 1337x)
+# 1. Navegador integrado (fontes EXT.to / 1337x / RARBG)
 dotnet publish embedded-browser/TorrentFindr.Browser.csproj -c Release -r win-x64 --self-contained -o browser -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 
 # 2. Payload (Python + WebView2 + app)

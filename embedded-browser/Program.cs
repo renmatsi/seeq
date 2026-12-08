@@ -113,7 +113,7 @@ internal sealed class BrowserWindow : Form
         static string Bare(string name) => name.StartsWith("www.", StringComparison.Ordinal) ? name[4..] : name;
         var host = Bare(uri.IdnHost);
         return uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort && uri.UserInfo.Length == 0
-            && host is "ext.to" or "1337x.to" && host == Bare(originHost);
+            && host is "ext.to" or "1337x.to" or "rarbg.torrentsbay.org" && host == Bare(originHost);
     }
 
     private async Task InitializeAsync(Button reload, Button back)

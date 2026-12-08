@@ -18,7 +18,7 @@ import webbrowser
 from browser_import import read_browser_results
 from catalog_sources import catalog_providers
 from core import Archive, Debian, Nyaa, PirateBay, Result, dedup, source_error, valid_magnet
-from extra_sources import ExtTo, EZTV, FitGirl, JackettSource, SubsPlease, X1337, YTS
+from extra_sources import ExtTo, EZTV, FitGirl, JackettSource, Rarbg, SubsPlease, X1337, YTS
 from search_filters import Filters, GIB, ORDERS, date_label, folded, interpret, link_types, publication, result_format, result_sources, result_values
 
 
@@ -30,7 +30,7 @@ FACETS = ('source','category','language','quality','format','link')
 THEMES = ('Sistema','Papel','Grafite','Meia-noite','AMOLED')
 BACKDROP_BLENDS = ('auto','soft-light','screen','multiply')
 LOCALES = ('pt-BR','en','es','ru','ja','zh-Hans')
-APP_VERSION = '1.1.0'
+APP_VERSION = '1.2.0'
 DEVELOPER = 'Renan Matos'
 SITE = 'https://renmatsi.github.io/'
 
@@ -116,9 +116,9 @@ class Desk:
         self.query_sources = []
         self.ticket = None
         self.jackett_key = ''
-        self.ext, self.x1337 = ExtTo(), X1337()
+        self.ext, self.x1337, self.rarbg = ExtTo(), X1337(), Rarbg()
         self.builtins = [
-            Archive(), Debian(), PirateBay(), Nyaa(), YTS(), EZTV(), SubsPlease(), FitGirl(), self.x1337, self.ext,
+            Archive(), Debian(), PirateBay(), Nyaa(), YTS(), EZTV(), SubsPlease(), FitGirl(), self.x1337, self.ext, self.rarbg,
             *catalog_providers(),
         ]
         self.plugins = {}
@@ -259,7 +259,7 @@ class Desk:
                     self.inbox.put(('batch',ticket,item.name,[],str(error)))
 
         def run():
-            integrated = [item for item in (self.ext,self.x1337) if item in active]
+            integrated = [item for item in (self.ext,self.x1337,self.rarbg) if item in active]
             direct = [item for item in active if item not in integrated]
             with ThreadPoolExecutor(max_workers=min(6,len(direct))+bool(integrated)) as pool:
                 if integrated:
@@ -305,7 +305,7 @@ class Desk:
         url = urlsplit(link)
         if url.scheme not in ('http','https') or not url.hostname:
             raise ValueError('A fonte não informou este link.')
-        if kind=='page' and url.hostname in ('ext.to','1337x.to'):
+        if kind=='page' and url.hostname in ('ext.to','1337x.to','rarbg.torrentsbay.org'):
             self.manual_browser(link)
         else:
             webbrowser.open(link)
@@ -334,7 +334,7 @@ class Desk:
             term = str(message.get('query','')).strip()[:400]
             if not term:
                 raise ValueError('Digite um termo de busca.')
-            source = next((item for item in (self.ext,self.x1337) if item.name==message.get('source')),None)
+            source = next((item for item in (self.ext,self.x1337,self.rarbg) if item.name==message.get('source')),None)
             if source:
                 self.manual_browser(source.search_url(interpret(term)[0] or term))
             return

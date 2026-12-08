@@ -9,13 +9,13 @@ from urllib.parse import urlsplit
 
 from catalog_sources import catalog_providers
 from core import Archive, Debian, Nyaa, PirateBay, dedup, source_error, valid_magnet
-from extra_sources import EZTV, ExtTo, FitGirl, SubsPlease, X1337, YTS
+from extra_sources import EZTV, ExtTo, FitGirl, Rarbg, SubsPlease, X1337, YTS
 from search_filters import folded
 
 
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 PROVIDERS = {source.name: source for source in (
-    Archive(), Debian(), PirateBay(), Nyaa(), YTS(), EZTV(), SubsPlease(), FitGirl(), ExtTo(), X1337(),
+    Archive(), Debian(), PirateBay(), Nyaa(), YTS(), EZTV(), SubsPlease(), FitGirl(), ExtTo(), X1337(), Rarbg(),
     *catalog_providers(),
 )}
 PROFILE = Path(os.environ.get("APPDATA") or Path.home()) / "torrentFindr" / "dados.json"
@@ -152,7 +152,7 @@ def serve():
                     reply["result"] = {
                         "protocolVersion": requested if requested in PROTOCOLS else PROTOCOLS[0],
                         "capabilities": {"tools": {}},
-                        "serverInfo": {"name": "seeq", "version": "1.1.0"},
+                        "serverInfo": {"name": "seeq", "version": "1.2.0"},
                     }
                     initialized = True
                 elif method == "ping":

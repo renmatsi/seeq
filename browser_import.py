@@ -2,7 +2,7 @@ import json
 import re
 
 from core import Result, integer, magnet_hash, publication_date, quality_from, valid_magnet
-from extra_sources import ExtTo, X1337, size_bytes, text
+from extra_sources import ExtTo, Rarbg, X1337, size_bytes, text
 
 
 def read_browser_results(payload):
@@ -19,6 +19,8 @@ def read_browser_results(payload):
         source = ExtTo()
     elif site == '1337x.to':
         source = X1337()
+    elif site == 'rarbg.torrentsbay.org':
+        source = Rarbg()
     else:
         raise ValueError('Esta fonte não é aceita pelo navegador do app.')
     items = data.get('items')
@@ -45,7 +47,8 @@ def read_browser_results(payload):
             title=title, source=source.name, page=source.base.rstrip('/') + path,
             magnet=magnet if len(magnet)<=4096 and valid_magnet(magnet) else '', infohash=digest,
             torrent=source.base.rstrip('/') + torrent if torrent else '',
-            quality=quality_from(title), size=size_bytes(text(item.get('size'))[:40]),
+            quality=quality_from(title), category=text(item.get('category'))[:40],
+            size=size_bytes(text(item.get('size'))[:40]),
             seeders=integer(seeds[1].replace(',', '').replace(' ', '')) if seeds else None,
             published=publication_date(text(item.get('published'))[:64]),
         ))

@@ -1,8 +1,9 @@
 (function collectResults() {
   const site = location.hostname.replace(/^www\./, "");
   const ext = site === "ext.to";
-  if (location.protocol !== "https:" || (!ext && site !== "1337x.to"))
-    return { error: "Abra uma página do EXT.to ou do 1337x." };
+  const rarbg = site === "rarbg.torrentsbay.org";
+  if (location.protocol !== "https:" || (!ext && site !== "1337x.to" && !rarbg))
+    return { error: "Abra uma página do EXT.to, do 1337x ou do RARBG (torrentsbay)." };
   if (document.querySelector("#challenge-form, #challenge-stage, #cf-challenge-running") ||
       /just a moment|um momento|access denied/i.test(document.title)) {
     return { challenge: true, error: "A verificação do site ainda está aberta. Aguarde os resultados e tente de novo." };
@@ -25,6 +26,47 @@
       torrent: torrent ? new URL(torrent.href).pathname : ""
     };
   };
+  if (rarbg) {
+    const rarbgDetail = /^\/post-detail\/[0-9a-f]+\/[^/]+\/?$/;
+    const visible = [...document.querySelectorAll("a[href]")].filter(link => link.getClientRects().length);
+    const files = downloads(visible);
+    if (rarbgDetail.test(location.pathname)) {
+      const title = document.querySelector("h1")?.innerText.trim().slice(0, 500);
+      if (title && (files.magnet || files.torrent))
+        return { format: "torrentfindr-page-v1", site, items: [{ title, page: location.pathname, ...files }] };
+    }
+    if (location.pathname !== "/get-posts/" || !new URLSearchParams(location.search).has("keywords"))
+      return { error: "Abra uma página de resultados do RARBG." };
+    const items = [];
+    const pages = new Set();
+    for (const row of document.querySelectorAll("table tr")) {
+      if (!row.getClientRects().length) continue;
+      const cells = [...row.querySelectorAll("td")];
+      if (cells.length < 8) continue;
+      const detail = [...row.querySelectorAll("td a[href]")].find(link => {
+        const url = sameSite(link);
+        return url && link.innerText.trim() && rarbgDetail.test(url.pathname);
+      });
+      if (!detail) continue;
+      const page = new URL(detail.href).pathname;
+      if (pages.has(page)) continue;
+      pages.add(page);
+      items.push({
+        title: detail.innerText.trim().slice(0, 500),
+        page,
+        category: cells[2].innerText.trim().slice(0, 40),
+        published: cells[3].innerText.trim().slice(0, 64),
+        size: cells[5].innerText.trim().slice(0, 40),
+        seeders: cells[6].innerText.trim().slice(0, 40),
+        ...downloads([...row.querySelectorAll("a[href]")])
+      });
+      if (items.length === 50) break;
+    }
+    if (!items.length &&
+        !/\b(?:no (?:torrents|results|matches)(?: found)?|0 results)\b/i.test(document.body.innerText))
+      return { error: "Não encontrei linhas de resultados visíveis nesta aba." };
+    return { format: "torrentfindr-page-v1", site, items };
+  }
   if (detailPath.test(location.pathname)) {
     const title = document.querySelector("h1")?.innerText.trim().slice(0, 500);
     const links = [...document.querySelectorAll("a[href]")].filter(link => link.getClientRects().length);

@@ -224,7 +224,7 @@ function showIssues() {
   const panel = get("#issues");
   panel.hidden = !problems.length;
   panel.innerHTML = problems.map(([name,message])=>`<p><strong>${esc(name)}</strong> · ${esc(translateStatus(message))}
-    ${["EXT.to","1337x"].includes(name)?`<button data-manual="${esc(name)}"${state.running?" disabled":""}>${esc(tr("Abrir fonte"))}</button>`:""}</p>`).join("");
+    ${["EXT.to","1337x","RARBG"].includes(name)?`<button data-manual="${esc(name)}"${state.running?" disabled":""}>${esc(tr("Abrir fonte"))}</button>`:""}</p>`).join("");
 }
 
 function render() {

@@ -352,6 +352,23 @@ class X1337(PublicTableSource):
         return seeders, size
 
 
+class Rarbg(PublicTableSource):
+    """Mirror do RARBG (torrentsbay): o Cloudflare exige o navegador integrado."""
+    name = 'RARBG'
+    base = 'https://rarbg.torrentsbay.org/'
+    detail_path = re.compile(r'/post-detail/[0-9a-f]+/[^/]+/?')
+
+    def search_url(self, query):
+        return query_url(self.base + 'get-posts/', keywords=query)
+
+    def stats(self, cells):
+        seeders = size = None
+        if len(cells) >= 8:
+            seeders = integer(' '.join(cells[6]['words']).replace(',', ''))
+            size = size_bytes(' '.join(cells[5]['words']))
+        return seeders, size
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
